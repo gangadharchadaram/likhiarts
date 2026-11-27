@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() { return request.auth != null && request.auth.token.admin == true; }
+    match /artworks/{artworkId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /settings/{settingId} {
+      allow read: if settingId == 'pricing';
+      allow write: if isAdmin();
+    }
+    match /orders/{orderId} {
+      allow create: if request.resource.data.keys().hasAll(['created','customer','items','total','status'])
+        && request.resource.data.status == 'New Order'
+        && request.resource.data.total is number
+        && request.resource.data.total >= 0
+        && request.resource.data.customer.name is string
+        && request.resource.data.customer.name.size() > 0
+        && request.resource.data.customer.phone is string
+        && request.resource.data.customer.phone.size() >= 7
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 20;
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

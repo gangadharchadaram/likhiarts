@@ -1,0 +1,19 @@
+# Local secrets and Firebase credentials
+.env
+.env.*
+!.env.example
+serviceAccountKey.json
+
+# Dependencies and generated output
+node_modules/
+functions/node_modules/
+dist/
+.firebase/
+
+# Firebase CLI logs
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# Local one-off credential script
+/set-admin.cjs
